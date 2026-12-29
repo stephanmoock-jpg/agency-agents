@@ -18,7 +18,9 @@ selected skill directories, not the whole repository.
 
 Reviewed findings and analysis exceptions (e.g. reference_missing) can be
 accepted in skillspector-allow.json next to this script. A CAUTION verdict
-passes only when every gap was such an accepted exception and no finding is left. An entry applies only to its source label and only while the scanned
+passes only when every gap was such an accepted exception and no finding is left.
+A partially inspected file (e.g. static_parse_limit) may be accepted this way; a
+file that was not inspected at all always blocks. An entry applies only to its source label and only while the scanned
 tree still has the recorded tree_sha256, so any upstream change re-blocks.
 
 Environment
@@ -136,13 +138,29 @@ def apply_allowlist(report, label):
         comp["ledger_exceptions"] = kept
 
 
+def coverage_cleared(comp, accepted):
+    """Full coverage, or every shortfall is a partially inspected file with an accepted exception.
+
+    Files the scanner did not inspect at all are never cleared.
+    """
+    if comp.get("coverage_percent") == 100.0:
+        return True
+    total, full = comp.get("total_components"), comp.get("fully_inspected_files")
+    partial = comp.get("partially_inspected_files")
+    if not all(isinstance(n, int) for n in (total, full, partial)):
+        return False
+    paths = {x.get("path") for x in accepted if x.get("outcome") == "partial" and x.get("path")}
+    return (comp.get("entirely_uninspected_files") == 0 and full + partial == total
+            and partial == len(paths))
+
+
 def exceptions_cleared(report):
     """Incomplete analysis counts as complete only when every gap was an accepted exception."""
     comp = report.get("analysis_completeness") or {}
     analyzers_ok = all(not a.get("failed") and not a.get("unaccounted")
                        for a in comp.get("analyzer_statuses") or [])
     return (bool(report.get("_accepted_exceptions")) and not comp.get("ledger_exceptions")
-            and comp.get("coverage_percent") == 100.0 and analyzers_ok)
+            and coverage_cleared(comp, report["_accepted_exceptions"]) and analyzers_ok)
 
 
 def evaluate(report):

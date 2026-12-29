@@ -22,6 +22,14 @@
       "path": "SKILL.md",
       "start_line": 129,
       "reason": "repeat.statePath is an API property name, not a file path. Reviewed at vercel-labs/json-render 372ae4f."
+    },
+    {
+      "source": "albo-verkaufen",
+      "tree_sha256": "4cb159e3619ee407bf42c52f2465912fe7be189c618191a5c01aa8860b5b6381",
+      "reason_code": "static_parse_limit",
+      "path": "scripts/foto_mac.js",
+      "start_line": null,
+      "reason": "Static parser span limit on long expressions, no finding. Script read in full: local image editing via Vision/Core Image, no network access, no subprocess, never overwrites files. Reviewed from https://leo.albo.systems/albo-verkaufen.zip, sha256 a3d3f4c0858423da998d9f854b4d0e5485f10fe4d13982d0bdac7301bd486302."
     }
   ]
 }
